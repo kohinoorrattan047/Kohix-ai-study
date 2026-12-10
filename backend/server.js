@@ -72,15 +72,49 @@ app.post("/api/chat", async (req, res) => {
             });
         }
 
+        let answer;
+
+const models = [
+    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash"
+];
+
+for (const model of [...new Set(models)]) {
+    try {
         const response = await ai.models.generateContent({
-            model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+            model: model,
             contents:
                 "You are KOHIX AI, a helpful educational assistant. " +
                 "Explain concepts clearly and accurately. " +
                 "Use simple language and examples when useful.\n\n" +
                 "Student question: " + question
         });
-      const answer = response.text;
+
+        if (response.text) {
+            answer = response.text;
+            break;
+        }
+    } catch (error) {
+        const message = String(error.message || error);
+
+        if (
+            error.status !== 503 &&
+            !message.includes('"code":503') &&
+            !message.includes("UNAVAILABLE")
+        ) {
+            throw error;
+        }
+
+        console.log(`Model ${model} unavailable. Trying next model.`);
+    }
+}
+
+if (!answer) {
+    return res.status(503).json({
+        error: "AI is temporarily busy. Please try again later."
+    });
+}
 
         if (!answer) {
             return res.status(502).json({
