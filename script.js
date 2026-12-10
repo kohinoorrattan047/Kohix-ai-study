@@ -4,7 +4,7 @@
 // =====================================
 
 // Add your Render backend URL after deployment.
-const API_BASE_URL = "BACKEND_URL_YAHAN_AAYEGA";
+const API_BASE_URL = "https://kohix-ai-study.onrender.com";
 
 
 // =====================================
