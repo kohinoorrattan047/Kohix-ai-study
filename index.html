@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="KOHIX AI - Your smart AI-powered study assistant.">
+<title>KOHIX AI - Learn Smarter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <a href="#home" class="logo">KOHIX AI</a>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#tutor">AI Tutor</a>
+        <a href="#quiz">Quiz</a>
+    </nav>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <span class="tag">YOUR SMART STUDY PARTNER</span>
+        <h1>Learn Smarter with <span>KOHIX AI</span></h1>
+        <p>Ask questions, create study notes, practice coding and improve your knowledge with your smart learning assistant.</p>
+        <a href="#tutor" class="btn">Start Learning</a>
+    </div>
+</section>
+
+<section id="features">
+    <h2>Our Features</h2>
+    <p class="subtitle">Everything you need for smarter learning.</p>
+
+    <div class="cards">
+        <div class="card">
+            <h3>🤖 AI Tutor</h3>
+            <p>Ask questions and get helpful explanations.</p>
+        </div>
+
+        <div class="card">
+            <h3>📝 AI Notes</h3>
+            <p>Generate easy-to-understand study notes.</p>
+        </div>
+
+        <div class="card">
+            <h3>🎯 Quiz Practice</h3>
+            <p>Test your knowledge with practice questions.</p>
+        </div>
+
+        <div class="card">
+            <h3>💻 Coding Help</h3>
+            <p>Learn programming with coding assistance.</p>
+        </div>
+    </div>
+</section>
+
+<section id="tutor">
+    <h2>AI Tutor</h2>
+    <p class="subtitle">Ask KOHIX AI anything about your studies.</p>
+
+    <div class="tool">
+        <h3>🤖 KOHIX AI Assistant</h3>
+
+        <textarea id="question" placeholder="Type your study question here..."></textarea>
+
+        <button class="btn" id="askButton" onclick="askTutor()">Ask KOHIX AI</button>
+
+        <div class="output" id="tutorResult" aria-live="polite">
+            Your AI answer will appear here.
+        </div>
+    </div>
+</section>
+
+<section id="notes">
+    <h2>AI Notes Generator</h2>
+    <p class="subtitle">Create simple notes on any study topic.</p>
+
+    <div class="tool">
+        <input id="notesTopic" type="text" placeholder="Enter your study topic...">
+        <button class="btn" onclick="makeNotes()">Generate Notes</button>
+        <div class="output" id="notesResult" aria-live="polite"></div>
+    </div>
+</section>
+
+<section id="quiz">
+    <h2>Practice Quiz</h2>
+    <p class="subtitle">Check your knowledge.</p>
+
+    <div class="tool">
+        <h3>Question 1</h3>
+        <p>What is HTML used for?</p>
+
+        <select id="mcqAnswer">
+            <option value="">Select an answer</option>
+            <option value="a">Creating databases</option>
+            <option value="correct">Creating web page structure</option>
+            <option value="b">Editing photos</option>
+            <option value="c">Playing music</option>
+        </select>
+
+        <button class="btn" onclick="checkMCQ()">Check Answer</button>
+        <div class="output" id="mcqResult"></div>
+    </div>
+</section>
+
+<section id="coding">
+    <h2>AI Coding Assistant</h2>
+    <p class="subtitle">Get help with programming topics.</p>
+
+    <div class="tool">
+        <select id="language">
+            <option value="HTML">HTML</option>
+            <option value="CSS">CSS</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="Python">Python</option>
+        </select>
+
+        <textarea id="codingTopic" placeholder="What do you want to learn?"></textarea>
+
+        <button class="btn" onclick="codingHelp()">Get Coding Help</button>
+        <div class="output" id="codingResult"></div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <h3>KOHIX AI</h3>
+    <p>Learn Smarter. Grow Faster.</p>
+    <p>© 2026 KOHIX AI. All Rights Reserved.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
