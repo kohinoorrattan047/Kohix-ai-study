@@ -1,25 +1,65 @@
 
-// =====================================
-// KOHIX AI - Main JavaScript
-// =====================================
+// =============================================
+// KOHIX AI - PREMIUM MAIN JAVASCRIPT
+// =============================================
 
-// Add your Render backend URL after deployment.
 const API_BASE_URL = "https://kohix-ai-study.onrender.com";
 
+// =============================================
+// LOAD SAFE MARKDOWN LIBRARIES
+// =============================================
 
-// =====================================
+let markdownReady = null;
+
+function loadMarkdownLibraries() {
+    if (markdownReady) return markdownReady;
+
+    markdownReady = new Promise((resolve, reject) => {
+        if (window.marked && window.DOMPurify) {
+            resolve();
+            return;
+        }
+
+        const markedScript = document.createElement("script");
+        markedScript.src =
+            "https://cdn.jsdelivr.net/npm/marked/marked.min.js";
+
+        markedScript.onload = () => {
+            const purifierScript = document.createElement("script");
+            purifierScript.src =
+                "https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js";
+
+            purifierScript.onload = resolve;
+            purifierScript.onerror = () => {
+                markdownReady = null;
+                reject(new Error("Unable to load answer formatter."));
+            };
+
+            document.head.appendChild(purifierScript);
+        };
+
+        markedScript.onerror = () => {
+            markdownReady = null;
+            reject(new Error("Unable to load answer formatter."));
+        };
+
+        document.head.appendChild(markedScript);
+    });
+
+    return markdownReady;
+}
+
+// =============================================
 // COMMON AI FUNCTION
-// =====================================
+// =============================================
 
 async function askAI(question) {
     if (!question || !question.trim()) {
         throw new Error("Please enter your question.");
     }
 
-    if (API_BASE_URL === "BACKEND_URL_YAHAN_AAYEGA") {
-        throw new Error(
-            "AI is not connected yet. Please try again after backend deployment."
-        );
+    if (!API_BASE_URL.startsWith("https://")) {
+        throw new Error("AI backend is not configured.");
     }
 
     const response = await fetch(`${API_BASE_URL}/api/chat`, {
@@ -32,7 +72,13 @@ async function askAI(question) {
         })
     });
 
-    const data = await response.json();
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("The server returned an invalid response.");
+    }
 
     if (!response.ok) {
         throw new Error(
@@ -40,122 +86,438 @@ async function askAI(question) {
         );
     }
 
+    if (!data.answer || typeof data.answer !== "string") {
+        throw new Error("No answer was received from KOHIX AI.");
+    }
+
     return data.answer;
 }
 
+// =============================================
+// PREMIUM LOADING DESIGN
+// =============================================
 
-// =====================================
-// DISPLAY RESULT
-// =====================================
-
-function showResult(id, message) {
+function showLoading(id, message) {
     const element = document.getElementById(id);
 
-    if (element) {
+    if (!element) return;
+
+    element.classList.add("loading-result");
+
+    element.innerHTML = `
+        <div style="
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:8px 0;
+            color:#54d6ff;
+        ">
+            <span style="
+                width:18px;
+                height:18px;
+                border:2px solid #263c5b;
+                border-top-color:#54d6ff;
+                border-radius:50%;
+                animation:kohixSpin 0.8s linear infinite;
+                flex-shrink:0;
+            "></span>
+            <span>${escapeHTML(message)}</span>
+        </div>
+    `;
+
+    if (!document.getElementById("kohix-loading-style")) {
+        const style = document.createElement("style");
+        style.id = "kohix-loading-style";
+        style.textContent = `
+            @keyframes kohixSpin {
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+}
+
+// =============================================
+// HTML ESCAPE
+// =============================================
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
+    });
+}
+
+// =============================================
+// PREMIUM ANSWER DISPLAY
+// =============================================
+
+async function showResult(id, message, label = "KOHIX AI") {
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    element.classList.remove("loading-result");
+
+    try {
+        await loadMarkdownLibraries();
+
+        const parsed = window.marked.parse(message, {
+            gfm: true,
+            breaks: true
+        });
+
+        const safeHTML = window.DOMPurify.sanitize(parsed);
+
+        element.innerHTML = `
+            <div class="ai-answer">
+
+                <div class="answer-header">
+                    <div class="answer-label">
+                        ✦ ${escapeHTML(label)}
+                    </div>
+                    <div style="
+                        color:#a8b6cc;
+                        font-size:12px;
+                    ">
+                        Your intelligent learning assistant
+                    </div>
+                </div>
+
+                <div class="answer-content">
+                    ${safeHTML}
+                </div>
+
+                <div style="
+                    border-top:1px solid rgba(148,177,220,0.16);
+                    margin-top:22px;
+                    padding-top:13px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    flex-wrap:wrap;
+                    gap:10px;
+                ">
+                    <span style="
+                        font-size:11px;
+                        color:#899bb5;
+                    ">
+                        Powered by KOHIX AI
+                    </span>
+
+                    <button
+                        type="button"
+                        class="copy-answer-btn"
+                        onclick="copyAnswer(this)"
+                    >
+                        📋 Copy Answer
+                    </button>
+                </div>
+
+            </div>
+        `;
+
+        addCodeCopyButtons(element);
+
+    } catch (error) {
+        console.error("Answer formatting error:", error);
+
         element.textContent = message;
     }
 }
 
+// =============================================
+// COPY COMPLETE ANSWER
+// =============================================
 
-// =====================================
+async function copyAnswer(button) {
+    const answerBox = button.closest(".ai-answer");
+
+    if (!answerBox) return;
+
+    const content = answerBox.querySelector(".answer-content");
+
+    if (!content) return;
+
+    try {
+        await navigator.clipboard.writeText(content.innerText);
+        button.textContent = "✓ Copied!";
+    } catch {
+        button.textContent = "Copy unavailable";
+    }
+
+    setTimeout(() => {
+        button.textContent = "📋 Copy Answer";
+    }, 2000);
+}
+
+// =============================================
+// COPY CODE BUTTONS
+// =============================================
+
+function addCodeCopyButtons(element) {
+    const codeBlocks = element.querySelectorAll("pre");
+
+    codeBlocks.forEach(block => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "copy-code-btn";
+        button.textContent = "📋 Copy Code";
+
+        button.addEventListener("click", async () => {
+            const code = block.querySelector("code");
+
+            if (!code) return;
+
+            try {
+                await navigator.clipboard.writeText(code.innerText);
+                button.textContent = "✓ Copied!";
+            } catch {
+                button.textContent = "Copy unavailable";
+            }
+
+            setTimeout(() => {
+                button.textContent = "📋 Copy Code";
+            }, 2000);
+        });
+
+        block.parentNode.insertBefore(button, block);
+    });
+}
+
+// =============================================
 // AI TUTOR
-// =====================================
+// =============================================
 
 async function askTutor() {
-    const question = document.getElementById("question").value;
+    const questionElement = document.getElementById("question");
 
-    showResult("tutorResult", "KOHIX AI is thinking...");
+    if (!questionElement) return;
+
+    const question = questionElement.value.trim();
+
+    if (!question) {
+        await showResult(
+            "tutorResult",
+            "Please enter a question before asking KOHIX AI.",
+            "AI TUTOR"
+        );
+        return;
+    }
+
+    showLoading("tutorResult", "KOHIX AI is thinking...");
 
     try {
-        const answer = await askAI(question);
-        showResult("tutorResult", answer);
+        const answer = await askAI(
+            `You are KOHIX AI, a premium educational assistant.
+
+Answer the student's question in clear, well-organized English.
+
+Instructions:
+- Start with a suitable heading.
+- Give a short and clear introduction.
+- Use Markdown headings and subheadings.
+- Highlight important terms using bold text.
+- Use numbered lists and bullet points where useful.
+- Give simple examples.
+- End with a short key takeaway.
+- Avoid unnecessary repetition and excessively long answers.
+- Match the answer length to the difficulty of the question.
+
+Student question: ${question}`
+        );
+
+        await showResult("tutorResult", answer, "AI TUTOR");
+
     } catch (error) {
-        showResult("tutorResult", error.message);
+        await showResult(
+            "tutorResult",
+            error.message,
+            "AI TUTOR"
+        );
     }
 }
 
-
-// =====================================
+// =============================================
 // STUDY NOTES GENERATOR
-// =====================================
+// =============================================
 
 async function makeNotes() {
-    const topic = document.getElementById("notesTopic").value;
+    const topicElement = document.getElementById("notesTopic");
 
-    if (!topic.trim()) {
-        showResult("notesResult", "Please enter a topic.");
+    if (!topicElement) return;
+
+    const topic = topicElement.value.trim();
+
+    if (!topic) {
+        await showResult(
+            "notesResult",
+            "Please enter a topic to generate notes.",
+            "AI NOTES"
+        );
         return;
     }
 
-    showResult("notesResult", "Generating your notes...");
+    showLoading("notesResult", "Creating your premium study notes...");
 
     try {
         const answer = await askAI(
-            `Create clear and well-organized study notes on: ${topic}. Include headings, important points and examples. Write the entire response in English.`
+            `Create well-organized study notes about: ${topic}.
+
+Write the complete response in English.
+
+Use this structure:
+# Topic Name
+
+## Introduction
+A short and simple introduction.
+
+## Important Concepts
+Explain the important concepts using bullet points.
+
+## Detailed Explanation
+Explain the topic in easy language.
+
+## Examples
+Give useful examples.
+
+## Quick Revision
+List the most important points to remember.
+
+## Key Takeaway
+End with a short summary.
+
+Keep the notes informative, accurate and easy to revise.`
         );
 
-        showResult("notesResult", answer);
+        await showResult("notesResult", answer, "AI STUDY NOTES");
+
     } catch (error) {
-        showResult("notesResult", error.message);
+        await showResult(
+            "notesResult",
+            error.message,
+            "AI NOTES"
+        );
     }
 }
 
-
-// =====================================
+// =============================================
 // MCQ QUIZ
-// =====================================
+// =============================================
 
-function checkMCQ() {
-    const answer = document
-        .getElementById("mcqAnswer")
-        .value
-        .trim()
-        .toLowerCase();
+async function checkMCQ() {
+    const answerElement = document.getElementById("mcqAnswer");
+
+    if (!answerElement) return;
+
+    const answer = answerElement.value.trim().toLowerCase();
 
     if (!answer) {
-        showResult(
+        await showResult(
             "mcqResult",
-            "Please select or enter your answer."
+            "Please select an answer first.",
+            "QUIZ RESULT"
         );
         return;
     }
 
-    if (answer === "b") {
-        showResult("mcqResult", "Correct! Excellent work!");
-    } else {
-        showResult(
+    if (answer === "correct") {
+        await showResult(
             "mcqResult",
-            "Incorrect. The correct answer is Option B. Please try again!"
+            "🎉 Correct! Excellent work! You selected the right answer.",
+            "QUIZ RESULT"
+        );
+    } else {
+        await showResult(
+            "mcqResult",
+            "Not quite! The correct answer is: Creating web page structure. Keep practicing!",
+            "QUIZ RESULT"
         );
     }
 }
 
-
-// =====================================
+// =============================================
 // CODING ASSISTANT
-// =====================================
+// =============================================
 
 async function codingHelp() {
-    const language = document.getElementById("language").value;
-    const topic = document.getElementById("codingTopic").value;
+    const languageElement = document.getElementById("language");
+    const topicElement = document.getElementById("codingTopic");
 
-    if (!topic.trim()) {
-        showResult("codingResult", "Please enter a coding topic.");
+    if (!languageElement || !topicElement) return;
+
+    const language = languageElement.value;
+    const topic = topicElement.value.trim();
+
+    if (!topic) {
+        await showResult(
+            "codingResult",
+            "Please enter a coding topic.",
+            "CODING ASSISTANT"
+        );
         return;
     }
 
-    showResult(
-        "codingResult",
-        "Preparing coding assistance..."
-    );
+    showLoading("codingResult", "Preparing your coding lesson...");
 
     try {
         const answer = await askAI(
-            `Teach me ${topic} in ${language}. Explain simply and give a working code example. Write the entire response in English.`
+            `You are KOHIX AI Coding Assistant.
+
+Teach the student this topic: ${topic}
+
+Programming language: ${language}
+
+Write the entire answer in English.
+
+Use this structure:
+# Topic Name
+
+## What is it?
+Explain simply.
+
+## How does it work?
+Explain step by step.
+
+## Code Example
+Provide a complete working code example in a Markdown code block with the correct language identifier.
+
+## Code Explanation
+Explain the important lines.
+
+## Output
+Show the expected output if applicable.
+
+## Important Tips
+Give useful coding tips.
+
+Use accurate code, proper formatting and beginner-friendly explanations.`
         );
 
-        showResult("codingResult", answer);
+        await showResult(
+            "codingResult",
+            answer,
+            "AI CODING ASSISTANT"
+        );
+
     } catch (error) {
-        showResult("codingResult", error.message);
+        await showResult(
+            "codingResult",
+            error.message,
+            "CODING ASSISTANT"
+        );
     }
 }
+
+// =============================================
+// KOHIX AI - END
+// =============================================
+            
