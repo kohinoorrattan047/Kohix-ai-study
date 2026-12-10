@@ -322,15 +322,16 @@ async function askTutor() {
 Answer the student's question in clear, well-organized English.
 
 Instructions:
-- Start with a suitable heading.
-- Give a short and clear introduction.
-- Use Markdown headings and subheadings.
-- Highlight important terms using bold text.
-- Use numbered lists and bullet points where useful.
-- Give simple examples.
-- End with a short key takeaway.
-- Avoid unnecessary repetition and excessively long answers.
-- Match the answer length to the difficulty of the question.
+- Keep normal answers between 60 and 120 words.
+- Start with a short, meaningful heading.
+- Explain directly without unnecessary introduction.
+- Use bold text for important words.
+- Use bullet points only when needed.
+- Give only one simple example when useful.
+- Avoid too many headings and repeated information.
+- End with one short takeaway only when useful.
+- For difficult questions, provide more detail only when necessary.
+- Always prioritize clarity, accuracy and concise explanations.
 
 Student question: ${question}`
         );
