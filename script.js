@@ -181,7 +181,13 @@ async function showResult(id, message, label = "KOHIX AI") {
         });
 
         const safeHTML = window.DOMPurify.sanitize(parsed);
+    const isNotes = id === "notesResult";
 
+if (isNotes) {
+    element.classList.add("handwritten-notes");
+} else {
+    element.classList.remove("handwritten-notes");
+}
         element.innerHTML = `
             <div class="ai-answer">
 
