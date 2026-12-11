@@ -188,12 +188,16 @@ if (isNotes) {
 } else {
     element.classList.remove("handwritten-notes");
 }
+        const answerIcon = isNotes
+    ? '<img src="kohix-notes-icon.png" class="notes-brand-icon" alt="KOHIX">'
+    : '✦';
+        
         element.innerHTML = `
             <div class="ai-answer">
 
                 <div class="answer-header">
                     <div class="answer-label">
-                        ✦ ${escapeHTML(label)}
+                        ${answerIcon} ${escapeHTML(label)}
                     </div>
 
                     <div style="
