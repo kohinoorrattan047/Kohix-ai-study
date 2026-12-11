@@ -866,3 +866,75 @@ footer p {
     color: #FFFFFF !important;
     border: 2px solid #EF4444 !important;
 }
+/* =================================
+   KOHIX AI - HANDWRITTEN NOTES
+================================= */
+
+.handwritten-notes {
+    background: #ffffff !important;
+    border: 1px solid #d5dce8 !important;
+    border-radius: 8px !important;
+    padding: 25px 22px !important;
+    margin-top: 20px;
+    color: #24344d !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        #ffffff 0px,
+        #ffffff 31px,
+        #dce7f5 32px
+    ) !important;
+}
+
+.handwritten-notes .answer-header {
+    border-bottom: 2px solid #243b63;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.handwritten-notes .answer-label {
+    color: #172554 !important;
+    font-size: 21px !important;
+    font-weight: 800 !important;
+}
+
+.handwritten-notes .answer-content {
+    color: #263957 !important;
+    font-family: "Comic Sans MS", "Segoe Print", cursive !important;
+    font-size: 17px !important;
+    line-height: 2 !important;
+}
+
+.handwritten-notes .answer-content h1,
+.handwritten-notes .answer-content h2,
+.handwritten-notes .answer-content h3 {
+    color: #142b50 !important;
+    font-family: Arial, sans-serif !important;
+    font-weight: 800 !important;
+    line-height: 1.5 !important;
+    margin-top: 22px;
+    margin-bottom: 10px;
+}
+
+.handwritten-notes .answer-content strong {
+    color: #142b50 !important;
+    font-weight: 800 !important;
+}
+
+.handwritten-notes .answer-content p,
+.handwritten-notes .answer-content li {
+    margin-bottom: 8px;
+}
+
+.handwritten-notes .answer-header div:last-child,
+.handwritten-notes .answer-content code {
+    color: #263957 !important;
+}
+
+.handwritten-notes .copy-answer-btn {
+    color: #ffffff !important;
+    background: #172554 !important;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+}
