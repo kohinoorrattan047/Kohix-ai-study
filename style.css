@@ -1073,3 +1073,18 @@ header .logo .logo-wordmark {
     filter: none !important;
     transition: none !important;
 }
+/* AI NOTES - BETTER TEXT VISIBILITY */
+
+/* Coding box: pure white text */
+.handwritten-notes pre,
+.handwritten-notes pre code {
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
+/* Handwritten content: slightly darker */
+.handwritten-notes p,
+.handwritten-notes li {
+    color: #53627F !important;
+    opacity: 1 !important;
+}
