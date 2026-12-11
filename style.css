@@ -834,3 +834,36 @@ footer p {
     }
    }
 
+/* KOHIX AI - PREMIUM QUIZ OPTION COLORS */
+
+.quiz-option {
+    background: #E8F0FA !important;
+    color: #14243A !important;
+    border: 1px solid #8CA9CC !important;
+    font-weight: 600 !important;
+    border-radius: 12px !important;
+    transition: all 0.2s ease;
+}
+
+.quiz-option:hover:not(:disabled) {
+    background: #C9E2FF !important;
+    color: #102D50 !important;
+    border-color: #54A9FF !important;
+    transform: translateY(-2px);
+}
+
+.quiz-option:disabled {
+    opacity: 1 !important;
+}
+
+.quiz-option.quiz-correct {
+    background: #D5F5E3 !important;
+    color: #14532D !important;
+    border: 2px solid #22A06B !important;
+}
+
+.quiz-option.quiz-wrong {
+    background: #FFE0E0 !important;
+    color: #8B1E1E !important;
+    border: 2px solid #E05252 !important;
+}
