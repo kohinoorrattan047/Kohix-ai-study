@@ -1100,3 +1100,17 @@ header .logo .logo-wordmark {
             invert(39%) sepia(13%) saturate(1000%)
             hue-rotate(183deg) brightness(91%) contrast(86%);
 }
+/* REMOVE UNWANTED NOTES WATERMARK */
+
+#notesResult::before,
+#notesResult::after,
+.handwritten-notes::before,
+.handwritten-notes::after {
+    background-image: none !important;
+    content: none !important;
+    display: none !important;
+}
+
+#notesResult img {
+    max-width: 100%;
+}
