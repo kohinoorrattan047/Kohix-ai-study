@@ -834,21 +834,21 @@ footer p {
     }
    }
 
-/* KOHIX AI - BLACK QUIZ OPTIONS */
+/* KOHIX AI - NAVY BLUE QUIZ OPTIONS */
 
 .quiz-option {
-    background: #111111 !important;
+    background: #172554 !important;
     color: #FFFFFF !important;
-    border: 1px solid #444444 !important;
+    border: 1px solid #2D437A !important;
     font-weight: 600 !important;
     border-radius: 12px !important;
     transition: 0.2s ease;
 }
 
 .quiz-option:hover:not(:disabled) {
-    background: #252525 !important;
+    background: #1E3A6D !important;
     color: #FFFFFF !important;
-    border-color: #888888 !important;
+    border-color: #5276B8 !important;
 }
 
 .quiz-option:disabled {
