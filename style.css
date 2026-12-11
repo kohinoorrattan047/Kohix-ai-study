@@ -1144,3 +1144,18 @@ header .logo .logo-wordmark {
     flex: 0 0 46px !important;
     margin-right: 0 !important;
 }
+/* KOHIX ICON - MATCH EACH ANSWER HEADING */
+
+/* AI Tutor and Coding Assistant */
+.output:not(.handwritten-notes) .notes-brand-icon {
+    filter: brightness(0) saturate(100%)
+            invert(78%) sepia(45%) saturate(1200%)
+            hue-rotate(160deg) brightness(103%) contrast(101%) !important;
+}
+
+/* AI Study Notes */
+.handwritten-notes .notes-brand-icon {
+    filter: brightness(0) saturate(100%)
+            invert(39%) sepia(13%) saturate(1000%)
+            hue-rotate(183deg) brightness(91%) contrast(86%) !important;
+}
