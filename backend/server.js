@@ -140,7 +140,160 @@ if (!answer) {
         });
     }
 });
+// =============================================
+// AI GENERATED PRACTICE QUIZ
+// =============================================
 
+app.post("/api/quiz", async (req, res) => {
+    try {
+        const subject = String(req.body?.subject || "General Knowledge").trim();
+        const difficulty = String(req.body?.difficulty || "Medium").trim();
+        const count = Number(req.body?.count || 10);
+
+        const allowedCounts = [10, 15, 20, 30, 50];
+        const allowedDifficulties = ["Easy", "Medium", "Hard"];
+
+        if (!subject || subject.length > 80) {
+            return res.status(400).json({
+                error: "Please enter a valid subject."
+            });
+        }
+
+        if (!allowedCounts.includes(count)) {
+            return res.status(400).json({
+                error: "Please select 10, 15, 20, 30 or 50 questions."
+            });
+        }
+
+        if (!allowedDifficulties.includes(difficulty)) {
+            return res.status(400).json({
+                error: "Invalid difficulty level."
+            });
+        }
+
+        if (!ai) {
+            return res.status(503).json({
+                error: "AI is not configured."
+            });
+        }
+
+        const prompt = `
+You are KOHIX AI, an educational quiz generator.
+
+Create exactly ${count} original multiple-choice questions.
+
+Subject: ${subject}
+Difficulty: ${difficulty}
+
+Return ONLY valid JSON. Do not use Markdown or code fences.
+
+Use this exact structure:
+{
+  "questions": [
+    {
+      "question": "Question text",
+      "options": [
+        "Option A",
+        "Option B",
+        "Option C",
+        "Option D"
+      ],
+      "correctIndex": 0,
+      "explanation": "Short explanation of the correct answer."
+    }
+  ]
+}
+
+Rules:
+- Generate exactly ${count} questions.
+- Every question must have exactly 4 options.
+- correctIndex must be 0, 1, 2 or 3.
+- Make sure the correct answer is actually correct.
+- Do not repeat questions.
+- Keep questions educational and factually accurate.
+- Write everything in English.
+- Include a short explanation for every answer.
+`;
+
+        let quizText;
+
+        const models = [
+            process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+            "gemini-3.8-flash",
+            "gemini-3.5-flash"
+        ];
+
+        for (const model of [...new Set(models)]) {
+            try {
+                const response = await ai.models.generateContent({
+                    model,
+                    contents: prompt,
+                    config: {
+                        responseMimeType: "application/json"
+                    }
+                });
+
+                if (response.text) {
+                    quizText = response.text;
+                    break;
+                }
+            } catch (error) {
+                const message = String(error.message || error);
+
+                if (
+                    error.status !== 503 &&
+                    !message.includes('"code":503') &&
+                    !message.includes("UNAVAILABLE")
+                ) {
+                    throw error;
+                }
+
+                console.log(`Quiz model ${model} unavailable. Trying next model.`);
+            }
+        }
+
+        if (!quizText) {
+            return res.status(503).json({
+                error: "Quiz generation is temporarily busy. Please try again."
+            });
+        }
+
+        const quiz = JSON.parse(quizText);
+
+        if (
+            !Array.isArray(quiz.questions) ||
+            quiz.questions.length !== count
+        ) {
+            throw new Error("AI returned an invalid number of questions.");
+        }
+
+        for (const item of quiz.questions) {
+            if (
+                typeof item.question !== "string" ||
+                !Array.isArray(item.options) ||
+                item.options.length !== 4 ||
+                !Number.isInteger(item.correctIndex) ||
+                item.correctIndex < 0 ||
+                item.correctIndex > 3 ||
+                typeof item.explanation !== "string"
+            ) {
+                throw new Error("AI returned an invalid question.");
+            }
+        }
+
+        res.json({
+            success: true,
+            questions: quiz.questions
+        });
+
+    } catch (error) {
+        console.error("Quiz generation error:", error.message);
+
+        res.status(500).json({
+            error: "KOHIX AI could not generate the quiz. Please try again."
+        });
+    }
+});
 // Start server
 app.listen(PORT, () => {
     console.log(`KOHIX AI backend running on port ${PORT}`);
