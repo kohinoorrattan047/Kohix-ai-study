@@ -938,3 +938,27 @@ footer p {
     border-radius: 8px;
     padding: 9px 14px;
 }
+/* KOHIX AI FINAL LOGO */
+
+header .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+header .logo img {
+    width: 150px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    animation: kohixFloat 3s ease-in-out infinite;
+}
+
+@keyframes kohixFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
