@@ -355,6 +355,7 @@ Student question: ${question}`
     }
 }
 
+
 // =============================================
 // STUDY NOTES GENERATOR
 // =============================================
@@ -379,32 +380,38 @@ async function makeNotes() {
 
     try {
         const answer = await askAI(
-            `Create well-organized study notes about: ${topic}.
+            `Create short, clear and high-quality study notes about: ${topic}.
 
-Write the complete response in English.
+Write everything in English.
+
+STRICT LENGTH LIMIT: 150-200 words maximum.
 
 Use this structure:
+
 # Topic Name
 
 ## Introduction
-A short and simple introduction.
+Explain in 2-3 short sentences.
 
-## Important Concepts
-Explain the important concepts using bullet points.
+## Important Points
+Give only 5-7 essential bullet points.
+Keep each point short and meaningful.
 
-## Detailed Explanation
-Explain the topic in easy language.
-
-## Examples
-Give useful examples.
+## Example
+Give only one simple example if useful.
 
 ## Quick Revision
-List the most important points to remember.
+Give 3 short revision points.
 
-## Key Takeaway
-End with a short summary.
-
-Keep the notes informative, accurate and easy to revise.`
+IMPORTANT RULES:
+- Do not write long paragraphs.
+- Do not repeat information.
+- Avoid unnecessary details.
+- Use simple student-friendly English.
+- Highlight important terms.
+- Focus only on exam-relevant information.
+- Keep the notes clean and easy to revise.
+- Never exceed 200 words.`
         );
 
         await showResult("notesResult", answer, "AI STUDY NOTES");
@@ -413,6 +420,7 @@ Keep the notes informative, accurate and easy to revise.`
         await showResult("notesResult", error.message, "AI NOTES");
     }
 }
+
 
 // =============================================
 // KOHIX AI - PREMIUM AI PRACTICE QUIZ
