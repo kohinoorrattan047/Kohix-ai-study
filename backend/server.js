@@ -177,13 +177,73 @@ app.post("/api/quiz", async (req, res) => {
             });
         }
 
-        const prompt = `
-You are KOHIX AI, an educational quiz generator.
+        
+const prompt = `
+You are KOHIX AI, an expert educational quiz generator.
 
-Create exactly ${count} original multiple-choice questions.
+Generate exactly ${count} original multiple-choice questions.
 
-Subject: ${subject}
+Selected Subject: ${subject}
 Difficulty: ${difficulty}
+
+SUBJECT SCOPE RULES:
+
+1. Indian General Knowledge:
+   Ask only about India, including Indian states, culture, history,
+   constitution, geography, national symbols, economy and achievements.
+
+2. World General Knowledge:
+   Ask about countries around the world, international organizations,
+   world records, global discoveries, world culture and international facts.
+   Avoid India-specific questions unless they are globally relevant.
+
+3. Indian History:
+   Ask only about the history of India, including ancient, medieval
+   and modern India, freedom struggle, rulers, movements and important events.
+
+4. World History:
+   Ask about civilizations, empires, revolutions, world wars,
+   historical leaders and events outside India's history.
+
+5. Indian Geography:
+   Ask only about India's physical geography, rivers, mountains,
+   climate, states, cities, resources and environment.
+
+6. World Geography:
+   Ask about world continents, oceans, countries, mountains,
+   rivers, deserts, climate and physical geography.
+   Avoid India-specific questions.
+
+7. Mathematics:
+   Generate mathematical questions appropriate to the difficulty.
+
+8. General Science:
+   Generate questions about basic scientific concepts.
+
+9. Computer Science:
+   Generate questions about computers, programming, software
+   and technology.
+
+10. English:
+    Generate questions about grammar, vocabulary and comprehension.
+
+11. Physics:
+    Generate questions about physics concepts and principles.
+
+12. Chemistry:
+    Generate questions about chemistry concepts and reactions.
+
+13. Biology:
+    Generate questions about living organisms, cells, human biology
+    and other biological concepts.
+
+IMPORTANT:
+- Follow the selected subject strictly.
+- Never mix Indian and World topics in separated subjects.
+- Do not repeat questions.
+- Ensure every answer is factually correct.
+- Use the selected difficulty level.
+- Write everything in clear English.
 
 Return ONLY valid JSON. Do not use Markdown or code fences.
 
@@ -208,13 +268,9 @@ Rules:
 - Generate exactly ${count} questions.
 - Every question must have exactly 4 options.
 - correctIndex must be 0, 1, 2 or 3.
-- Make sure the correct answer is actually correct.
-- Do not repeat questions.
-- Keep questions educational and factually accurate.
-- Write everything in English.
 - Include a short explanation for every answer.
 `;
-
+        
         let quizText;
 
         const models = [
