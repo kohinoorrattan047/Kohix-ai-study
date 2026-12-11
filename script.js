@@ -770,3 +770,150 @@ function showQuizResult() {
             <div class="quiz-stats">
 
                 <div class="quiz-stat">
+                
+    <div class="quiz-stat">
+        <strong>${currentQuizScore}</strong>
+        <span>Correct Answers</span>
+    </div>
+
+    <div class="quiz-stat">
+        <strong>${wrong}</strong>
+        <span>Incorrect Answers</span>
+    </div>
+
+    <div class="quiz-stat">
+        <strong>${total}</strong>
+        <span>Total Questions</span>
+    </div>
+
+    </div>
+
+    <div class="quiz-message">
+        ${
+            percentage >= 80
+                ? "Excellent work! Keep it up."
+                : percentage >= 50
+                    ? "Good effort! Keep practising."
+                    : "Keep learning. You can improve!"
+        }
+    </div>
+
+    </div>
+    `;
+
+    showQuizReview();
+}
+
+// =============================================
+// ANSWER REVIEW
+// =============================================
+
+function showQuizReview() {
+    const review = document.getElementById("quizReview");
+
+    if (!review) return;
+
+    review.style.display = "block";
+
+    let html = `
+        <div class="quiz-review-heading">
+            ANSWER REVIEW
+        </div>
+    `;
+
+    currentQuizQuestions.forEach((question, index) => {
+        const answer = quizAnswers[index] || {};
+        const selected = answer.selectedIndex;
+        const correctIndex = question.correctIndex;
+
+        html += `
+            <div class="quiz-review-item">
+                <div class="review-question">
+                    ${index + 1}. ${escapeHTML(question.question)}
+                </div>
+
+                <div class="${answer.correct ? "review-correct" : "review-wrong"}">
+                    Your answer:
+                    ${selected === null || selected === undefined
+                        ? "Not answered"
+                        : escapeHTML(question.options[selected])}
+                </div>
+
+                <div class="review-correct">
+                    Correct answer:
+                    ${escapeHTML(question.options[correctIndex])}
+                </div>
+
+                <div class="review-explanation">
+                    ${escapeHTML(question.explanation || "")}
+                </div>
+            </div>
+        `;
+    });
+
+    review.innerHTML = html;
+}
+
+// =============================================
+// GENERATE ANOTHER QUIZ
+// =============================================
+
+function restartQuiz() {
+    stopQuizTimer();
+
+    const performance = document.getElementById("quizPerformance");
+    const review = document.getElementById("quizReview");
+
+    if (performance) performance.style.display = "none";
+    if (review) review.style.display = "none";
+
+    generateQuiz();
+}
+
+// =============================================
+// AI CODING ASSISTANT
+// =============================================
+
+async function codingHelp() {
+    const language = document.getElementById("language")?.value;
+    const topicElement = document.getElementById("codingTopic");
+
+    if (!topicElement || !language) return;
+
+    const topic = topicElement.value.trim();
+
+    if (!topic) {
+        await showResult(
+            "codingResult",
+            "Please enter a programming topic.",
+            "CODING ASSISTANT"
+        );
+        return;
+    }
+
+    showLoading("codingResult", "KOHIX AI is preparing coding help...");
+
+    try {
+        const answer = await askAI(
+            `You are KOHIX AI, an expert programming tutor.
+
+Explain this ${language} topic: ${topic}
+
+Use clear English.
+Explain step by step.
+Include a simple working code example.
+Explain the important lines.
+Keep the answer beginner-friendly.`
+        );
+
+        await showResult("codingResult", answer, "AI CODING ASSISTANT");
+
+    } catch (error) {
+        await showResult("codingResult", error.message, "CODING ASSISTANT");
+    }
+}
+
+// =============================================
+// KOHIX AI - END
+// =============================================
+
