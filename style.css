@@ -987,15 +987,28 @@ header .logo .logo-wordmark {
     animation: kohixPremiumGlow 4s ease-in-out infinite;
 }
 
-@keyframes kohixPremiumGlow {
+
+/* PREMIUM KOHIX WORDMARK MOTION */
+
+header .logo .logo-wordmark {
+    transform-origin: center center;
+    animation: kohixWordmarkMotion 3s ease-in-out infinite;
+    will-change: transform, filter;
+}
+
+@keyframes kohixWordmarkMotion {
     0%, 100% {
-        filter: brightness(1)
-                drop-shadow(0 0 2px rgba(0, 180, 255, 0.15));
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
     }
 
     50% {
-        filter: brightness(1.18)
-                drop-shadow(0 0 7px rgba(0, 200, 255, 0.45));
+        transform: translateY(-3px) scale(1.025);
+        filter: brightness(1.12)
+                drop-shadow(0 0 5px rgba(0, 190, 255, 0.3));
+    }
+}
+
     }
 }
 
