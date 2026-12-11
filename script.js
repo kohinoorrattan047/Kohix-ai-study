@@ -188,9 +188,8 @@ if (isNotes) {
 } else {
     element.classList.remove("handwritten-notes");
 }
-        const answerIcon = isNotes
-    ? '<img src="kohix-notes-icon.png" class="notes-brand-icon" alt="KOHIX">'
-    : '✦';
+        const answerIcon =
+    '<img src="kohix-notes-icon.png" class="notes-brand-icon" alt="KOHIX">';
         
         element.innerHTML = `
             <div class="ai-answer">
