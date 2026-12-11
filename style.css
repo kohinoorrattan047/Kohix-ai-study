@@ -1126,3 +1126,21 @@ header .logo .logo-wordmark {
             invert(39%) sepia(13%) saturate(1000%)
             hue-rotate(183deg) brightness(91%) contrast(86%);
 }
+/* AI STUDY NOTES - SINGLE LINE HEADING */
+
+#notesResult .answer-label {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+    gap: 8px !important;
+    font-size: clamp(19px, 6vw, 29px) !important;
+}
+
+#notesResult .notes-brand-icon {
+    width: 46px !important;
+    height: 46px !important;
+    flex: 0 0 46px !important;
+    margin-right: 0 !important;
+}
