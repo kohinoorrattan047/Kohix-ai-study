@@ -834,22 +834,21 @@ footer p {
     }
    }
 
-/* KOHIX AI - PREMIUM QUIZ OPTION COLORS */
+/* KOHIX AI - BLACK QUIZ OPTIONS */
 
 .quiz-option {
-    background: #E8F0FA !important;
-    color: #14243A !important;
-    border: 1px solid #8CA9CC !important;
+    background: #111111 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #444444 !important;
     font-weight: 600 !important;
     border-radius: 12px !important;
-    transition: all 0.2s ease;
+    transition: 0.2s ease;
 }
 
 .quiz-option:hover:not(:disabled) {
-    background: #C9E2FF !important;
-    color: #102D50 !important;
-    border-color: #54A9FF !important;
-    transform: translateY(-2px);
+    background: #252525 !important;
+    color: #FFFFFF !important;
+    border-color: #888888 !important;
 }
 
 .quiz-option:disabled {
@@ -857,13 +856,13 @@ footer p {
 }
 
 .quiz-option.quiz-correct {
-    background: #D5F5E3 !important;
-    color: #14532D !important;
-    border: 2px solid #22A06B !important;
+    background: #14532D !important;
+    color: #FFFFFF !important;
+    border: 2px solid #22C55E !important;
 }
 
 .quiz-option.quiz-wrong {
-    background: #FFE0E0 !important;
-    color: #8B1E1E !important;
-    border: 2px solid #E05252 !important;
+    background: #7F1D1D !important;
+    color: #FFFFFF !important;
+    border: 2px solid #EF4444 !important;
 }
