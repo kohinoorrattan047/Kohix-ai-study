@@ -411,39 +411,220 @@ Keep the notes informative, accurate and easy to revise.`
 }
 
 // =============================================
-// MCQ QUIZ
+// AI POWERED PRACTICE QUIZ
 // =============================================
 
-async function checkMCQ() {
-    const answerElement = document.getElementById("mcqAnswer");
+let currentQuizQuestions = [];
+let currentQuizIndex = 0;
+let currentQuizScore = 0;
+let quizAnswered = false;
 
-    if (!answerElement) return;
+// Generate AI Quiz
+async function generateQuiz() {
+    const subject = document.getElementById("quizSubject")?.value;
+    const difficulty = document.getElementById("quizDifficulty")?.value;
+    const count = Number(document.getElementById("quizCount")?.value);
 
-    const answer = answerElement.value.trim().toLowerCase();
+    const button = document.getElementById("generateQuizBtn");
+    const result = document.getElementById("quizSetupResult");
+    const game = document.getElementById("quizGame");
 
-    if (!answer) {
-        await showResult(
-            "mcqResult",
-            "Please select an answer first.",
-            "QUIZ RESULT"
-        );
+    if (!subject || !difficulty || !count || !button || !result || !game) {
         return;
     }
 
-    if (answer === "correct") {
-        await showResult(
-            "mcqResult",
-            "🎉 Correct! Excellent work! You selected the right answer.",
-            "QUIZ RESULT"
-        );
-    } else {
-        await showResult(
-            "mcqResult",
-            "Not quite! The correct answer is: Creating web page structure. Keep practicing!",
-            "QUIZ RESULT"
-        );
+    button.disabled = true;
+    button.textContent = "Generating Quiz...";
+    result.textContent = "KOHIX AI is preparing your questions...";
+    game.style.display = "none";
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/quiz`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                subject,
+                difficulty,
+                count
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to generate quiz.");
+        }
+
+        if (
+            !Array.isArray(data.questions) ||
+            data.questions.length !== count
+        ) {
+            throw new Error("The AI returned an invalid quiz.");
+        }
+
+        currentQuizQuestions = data.questions;
+        currentQuizIndex = 0;
+        currentQuizScore = 0;
+        quizAnswered = false;
+
+        result.textContent = "";
+        game.style.display = "block";
+
+        showQuizQuestion();
+
+    } catch (error) {
+        result.textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Generate AI Quiz";
     }
 }
+
+// Display Current Question
+function showQuizQuestion() {
+    const question = currentQuizQuestions[currentQuizIndex];
+
+    if (!question) return;
+
+    quizAnswered = false;
+
+    document.getElementById("quizProgress").textContent =
+        `Question ${currentQuizIndex + 1} of ${currentQuizQuestions.length}`;
+
+    document.getElementById("quizScore").textContent =
+        `Score: ${currentQuizScore}`;
+
+    document.getElementById("quizQuestion").textContent =
+        question.question;
+
+    const optionsBox = document.getElementById("quizOptions");
+    optionsBox.innerHTML = "";
+
+    document.getElementById("quizFeedback").textContent = "";
+
+    const nextButton = document.getElementById("nextQuizBtn");
+    nextButton.disabled = true;
+    nextButton.style.display = "inline-block";
+
+    document.getElementById("restartQuizBtn").style.display = "none";
+
+    question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "btn quiz-option";
+        button.textContent =
+            `${String.fromCharCode(65 + index)}. ${option}`;
+
+        button.style.display = "block";
+        button.style.width = "100%";
+        button.style.marginTop = "10px";
+
+        button.addEventListener("click", () => {
+            checkQuizAnswer(index);
+        });
+
+        optionsBox.appendChild(button);
+    });
+}
+
+// Check Selected Answer
+function checkQuizAnswer(selectedIndex) {
+    if (quizAnswered) return;
+
+    const question = currentQuizQuestions[currentQuizIndex];
+
+    if (!question) return;
+
+    quizAnswered = true;
+
+    const optionButtons = document.querySelectorAll(".quiz-option");
+    const correctIndex = question.correctIndex;
+
+    optionButtons.forEach((button, index) => {
+        button.disabled = true;
+
+        if (index === correctIndex) {
+            button.style.border = "2px solid #28c76f";
+        }
+
+        if (index === selectedIndex && index !== correctIndex) {
+            button.style.border = "2px solid #ff5252";
+        }
+    });
+
+    const feedback = document.getElementById("quizFeedback");
+
+    if (selectedIndex === correctIndex) {
+        currentQuizScore++;
+
+        feedback.textContent =
+            "Correct! " + question.explanation;
+    } else {
+        feedback.textContent =
+            "Incorrect. Correct answer: " +
+            question.options[correctIndex] +
+            ". " + question.explanation;
+    }
+
+    document.getElementById("quizScore").textContent =
+        `Score: ${currentQuizScore}`;
+
+    const nextButton = document.getElementById("nextQuizBtn");
+
+    nextButton.disabled = false;
+
+    if (currentQuizIndex === currentQuizQuestions.length - 1) {
+        nextButton.textContent = "See Final Result";
+    } else {
+        nextButton.textContent = "Next Question";
+    }
+}
+
+// Move to Next Question
+function nextQuizQuestion() {
+    if (!quizAnswered) return;
+
+    if (currentQuizIndex < currentQuizQuestions.length - 1) {
+        currentQuizIndex++;
+        showQuizQuestion();
+    } else {
+        showQuizResult();
+    }
+}
+
+// Final Quiz Result
+function showQuizResult() {
+    document.getElementById("quizProgress").textContent = "Quiz Completed";
+
+    document.getElementById("quizQuestion").textContent =
+        "Your Final Result";
+
+    document.getElementById("quizOptions").innerHTML = "";
+
+    const percentage = Math.round(
+        (currentQuizScore / currentQuizQuestions.length) * 100
+    );
+
+    document.getElementById("quizFeedback").textContent =
+        `You scored ${currentQuizScore} out of ${currentQuizQuestions.length} (${percentage}%). ` +
+        (percentage >= 80
+            ? "Excellent work!"
+            : percentage >= 50
+                ? "Good effort! Keep practicing."
+                : "Keep learning and try again!");
+
+    document.getElementById("nextQuizBtn").style.display = "none";
+    document.getElementById("restartQuizBtn").style.display = "inline-block";
+}
+
+// Generate Another Quiz
+function restartQuiz() {
+    generateQuiz();
+}
+    
 
 // =============================================
 // CODING ASSISTANT
