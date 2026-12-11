@@ -1064,3 +1064,12 @@ header nav a {
         animation: none !important;
     }
 }
+/* KOHIX AI - COMPLETELY STATIC LOGO */
+
+header .logo .logo-icon,
+header .logo .logo-wordmark {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+}
