@@ -87,26 +87,71 @@
     </div>
 </section>
 
+
 <section id="quiz">
-    <h2>Practice Quiz</h2>
-    <p class="subtitle">Check your knowledge.</p>
+    <h2>AI Practice Quiz</h2>
+    <p class="subtitle">Generate unlimited practice questions with KOHIX AI.</p>
 
     <div class="tool">
-        <h3>Question 1</h3>
-        <p>What is HTML used for?</p>
+        <h3>Customize Your Quiz</h3>
 
-        <select id="mcqAnswer">
-            <option value="">Select an answer</option>
-            <option value="a">Creating databases</option>
-            <option value="correct">Creating web page structure</option>
-            <option value="b">Editing photos</option>
-            <option value="c">Playing music</option>
+        <label for="quizSubject">Select Subject</label>
+        <select id="quizSubject">
+            <option value="General Knowledge">General Knowledge</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Science">Science</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="English">English</option>
+            <option value="History">History</option>
+            <option value="Geography">Geography</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Biology">Biology</option>
         </select>
 
-        <button class="btn" onclick="checkMCQ()">Check Answer</button>
-        <div class="output" id="mcqResult"></div>
+        <label for="quizDifficulty">Difficulty Level</label>
+        <select id="quizDifficulty">
+            <option value="Easy">Easy</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Hard">Hard</option>
+        </select>
+
+        <label for="quizCount">Number of Questions</label>
+        <select id="quizCount">
+            <option value="10">10 Questions</option>
+            <option value="15">15 Questions</option>
+            <option value="20">20 Questions</option>
+            <option value="30">30 Questions</option>
+            <option value="50">50 Questions</option>
+        </select>
+
+        <button class="btn" id="generateQuizBtn" onclick="generateQuiz()">
+            Generate AI Quiz
+        </button>
+
+        <div class="output" id="quizSetupResult"></div>
+    </div>
+
+    <div class="tool" id="quizGame" style="display:none;">
+        <div class="quiz-top">
+            <span id="quizProgress">Question 1</span>
+            <span id="quizScore">Score: 0</span>
+        </div>
+
+        <h3 id="quizQuestion"></h3>
+        <div id="quizOptions"></div>
+        <div class="output" id="quizFeedback"></div>
+
+        <button class="btn" id="nextQuizBtn" onclick="nextQuizQuestion()" disabled>
+            Next Question
+        </button>
+
+        <button class="btn" id="restartQuizBtn" onclick="restartQuiz()" style="display:none;">
+            Generate Another Quiz
+        </button>
     </div>
 </section>
+    
 
 <section id="coding">
     <h2>AI Coding Assistant</h2>
