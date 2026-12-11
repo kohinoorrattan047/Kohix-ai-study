@@ -1,4 +1,3 @@
-
 // =============================================
 // KOHIX AI - PREMIUM MAIN JAVASCRIPT
 // =============================================
@@ -21,15 +20,18 @@ function loadMarkdownLibraries() {
         }
 
         const markedScript = document.createElement("script");
+
         markedScript.src =
             "https://cdn.jsdelivr.net/npm/marked/marked.min.js";
 
         markedScript.onload = () => {
             const purifierScript = document.createElement("script");
+
             purifierScript.src =
                 "https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js";
 
             purifierScript.onload = resolve;
+
             purifierScript.onerror = () => {
                 markdownReady = null;
                 reject(new Error("Unable to load answer formatter."));
@@ -121,18 +123,22 @@ function showLoading(id, message) {
                 animation:kohixSpin 0.8s linear infinite;
                 flex-shrink:0;
             "></span>
+
             <span>${escapeHTML(message)}</span>
         </div>
     `;
 
     if (!document.getElementById("kohix-loading-style")) {
         const style = document.createElement("style");
+
         style.id = "kohix-loading-style";
+
         style.textContent = `
             @keyframes kohixSpin {
                 to { transform: rotate(360deg); }
             }
         `;
+
         document.head.appendChild(style);
     }
 }
@@ -183,6 +189,7 @@ async function showResult(id, message, label = "KOHIX AI") {
                     <div class="answer-label">
                         ✦ ${escapeHTML(label)}
                     </div>
+
                     <div style="
                         color:#a8b6cc;
                         font-size:12px;
@@ -228,7 +235,6 @@ async function showResult(id, message, label = "KOHIX AI") {
 
     } catch (error) {
         console.error("Answer formatting error:", error);
-
         element.textContent = message;
     }
 }
@@ -339,11 +345,7 @@ Student question: ${question}`
         await showResult("tutorResult", answer, "AI TUTOR");
 
     } catch (error) {
-        await showResult(
-            "tutorResult",
-            error.message,
-            "AI TUTOR"
-        );
+        await showResult("tutorResult", error.message, "AI TUTOR");
     }
 }
 
@@ -402,24 +404,77 @@ Keep the notes informative, accurate and easy to revise.`
         await showResult("notesResult", answer, "AI STUDY NOTES");
 
     } catch (error) {
-        await showResult(
-            "notesResult",
-            error.message,
-            "AI NOTES"
-        );
+        await showResult("notesResult", error.message, "AI NOTES");
     }
 }
 
 // =============================================
-// AI POWERED PRACTICE QUIZ
+// KOHIX AI - PREMIUM AI PRACTICE QUIZ
 // =============================================
 
 let currentQuizQuestions = [];
 let currentQuizIndex = 0;
 let currentQuizScore = 0;
 let quizAnswered = false;
+let quizTimerInterval = null;
+let quizTimeLeft = 30;
+let quizAnswers = [];
 
-// Generate AI Quiz
+const QUIZ_TIME_LIMIT = 30;
+
+// =============================================
+// STOP TIMER
+// =============================================
+
+function stopQuizTimer() {
+    if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+    }
+}
+
+// =============================================
+// START COUNTDOWN TIMER
+// =============================================
+
+function startQuizTimer() {
+    stopQuizTimer();
+
+    quizTimeLeft = QUIZ_TIME_LIMIT;
+    updateQuizTimer();
+
+    quizTimerInterval = setInterval(() => {
+        quizTimeLeft--;
+        updateQuizTimer();
+
+        if (quizTimeLeft <= 0) {
+            stopQuizTimer();
+            handleQuizTimeout();
+        }
+    }, 1000);
+}
+
+// =============================================
+// UPDATE TIMER DISPLAY
+// =============================================
+
+function updateQuizTimer() {
+    const timer = document.getElementById("quizTimer");
+
+    if (!timer) return;
+
+    timer.textContent = `${quizTimeLeft}s`;
+
+    timer.classList.toggle(
+        "timer-warning",
+        quizTimeLeft <= 10
+    );
+}
+
+// =============================================
+// GENERATE AI QUIZ
+// =============================================
+
 async function generateQuiz() {
     const subject = document.getElementById("quizSubject")?.value;
     const difficulty = document.getElementById("quizDifficulty")?.value;
@@ -433,10 +488,20 @@ async function generateQuiz() {
         return;
     }
 
+    stopQuizTimer();
+
     button.disabled = true;
     button.textContent = "Generating Quiz...";
+
     result.textContent = "KOHIX AI is preparing your questions...";
+
     game.style.display = "none";
+
+    const performance = document.getElementById("quizPerformance");
+    const review = document.getElementById("quizReview");
+
+    if (performance) performance.style.display = "none";
+    if (review) review.style.display = "none";
 
     try {
         const response = await fetch(`${API_BASE_URL}/api/quiz`, {
@@ -467,6 +532,7 @@ async function generateQuiz() {
         currentQuizQuestions = data.questions;
         currentQuizIndex = 0;
         currentQuizScore = 0;
+        quizAnswers = [];
         quizAnswered = false;
 
         result.textContent = "";
@@ -476,13 +542,17 @@ async function generateQuiz() {
 
     } catch (error) {
         result.textContent = error.message;
+
     } finally {
         button.disabled = false;
         button.textContent = "Generate AI Quiz";
     }
 }
 
-// Display Current Question
+// =============================================
+// DISPLAY CURRENT QUESTION
+// =============================================
+
 function showQuizQuestion() {
     const question = currentQuizQuestions[currentQuizIndex];
 
@@ -491,22 +561,25 @@ function showQuizQuestion() {
     quizAnswered = false;
 
     document.getElementById("quizProgress").textContent =
-        `Question ${currentQuizIndex + 1} of ${currentQuizQuestions.length}`;
+        `QUESTION ${currentQuizIndex + 1} / ${currentQuizQuestions.length}`;
 
     document.getElementById("quizScore").textContent =
-        `Score: ${currentQuizScore}`;
+        `SCORE ${currentQuizScore}`;
 
     document.getElementById("quizQuestion").textContent =
         question.question;
 
     const optionsBox = document.getElementById("quizOptions");
+
     optionsBox.innerHTML = "";
 
     document.getElementById("quizFeedback").textContent = "";
 
     const nextButton = document.getElementById("nextQuizBtn");
+
     nextButton.disabled = true;
     nextButton.style.display = "inline-block";
+    nextButton.textContent = "Next Question";
 
     document.getElementById("restartQuizBtn").style.display = "none";
 
@@ -515,12 +588,9 @@ function showQuizQuestion() {
 
         button.type = "button";
         button.className = "btn quiz-option";
+
         button.textContent =
             `${String.fromCharCode(65 + index)}. ${option}`;
-
-        button.style.display = "block";
-        button.style.width = "100%";
-        button.style.marginTop = "10px";
 
         button.addEventListener("click", () => {
             checkQuizAnswer(index);
@@ -528,9 +598,34 @@ function showQuizQuestion() {
 
         optionsBox.appendChild(button);
     });
+
+    startQuizTimer();
 }
 
-// Check Selected Answer
+// =============================================
+// UPDATE QUIZ OPTIONS
+// =============================================
+
+function updateQuizOptions(selectedIndex) {
+    const question = currentQuizQuestions[currentQuizIndex];
+
+    const buttons = document.querySelectorAll(".quiz-option");
+
+    buttons.forEach((button, index) => {
+        button.disabled = true;
+
+        if (index === question.correctIndex) {
+            button.classList.add("quiz-correct");
+        } else if (index === selectedIndex) {
+            button.classList.add("quiz-wrong");
+        }
+    });
+}
+
+// =============================================
+// CHECK SELECTED ANSWER
+// =============================================
+
 function checkQuizAnswer(selectedIndex) {
     if (quizAnswered) return;
 
@@ -540,50 +635,68 @@ function checkQuizAnswer(selectedIndex) {
 
     quizAnswered = true;
 
-    const optionButtons = document.querySelectorAll(".quiz-option");
-    const correctIndex = question.correctIndex;
+    stopQuizTimer();
 
-    optionButtons.forEach((button, index) => {
-        button.disabled = true;
+    const correct = selectedIndex === question.correctIndex;
 
-        if (index === correctIndex) {
-            button.style.border = "2px solid #28c76f";
-        }
-
-        if (index === selectedIndex && index !== correctIndex) {
-            button.style.border = "2px solid #ff5252";
-        }
-    });
-
-    const feedback = document.getElementById("quizFeedback");
-
-    if (selectedIndex === correctIndex) {
+    if (correct) {
         currentQuizScore++;
-
-        feedback.textContent =
-            "Correct! " + question.explanation;
-    } else {
-        feedback.textContent =
-            "Incorrect. Correct answer: " +
-            question.options[correctIndex] +
-            ". " + question.explanation;
     }
+
+    quizAnswers[currentQuizIndex] = {
+        selectedIndex,
+        correct,
+        timedOut: false
+    };
+
+    updateQuizOptions(selectedIndex);
+
+    document.getElementById("quizFeedback").textContent =
+        (correct
+            ? "✓ Correct! "
+            : "✕ Incorrect. Correct answer: " +
+              question.options[question.correctIndex] + ". ") +
+        question.explanation;
 
     document.getElementById("quizScore").textContent =
-        `Score: ${currentQuizScore}`;
+        `SCORE ${currentQuizScore}`;
 
-    const nextButton = document.getElementById("nextQuizBtn");
-
-    nextButton.disabled = false;
-
-    if (currentQuizIndex === currentQuizQuestions.length - 1) {
-        nextButton.textContent = "See Final Result";
-    } else {
-        nextButton.textContent = "Next Question";
-    }
+    document.getElementById("nextQuizBtn").disabled = false;
 }
 
-// Move to Next Question
+// =============================================
+// HANDLE TIME UP
+// =============================================
+
+function handleQuizTimeout() {
+    if (quizAnswered) return;
+
+    const question = currentQuizQuestions[currentQuizIndex];
+
+    if (!question) return;
+
+    quizAnswered = true;
+
+    quizAnswers[currentQuizIndex] = {
+        selectedIndex: null,
+        correct: false,
+        timedOut: true
+    };
+
+    updateQuizOptions(-1);
+
+    document.getElementById("quizFeedback").textContent =
+        "⏰ Time is up! Correct answer: " +
+        question.options[question.correctIndex] +
+        ". " + question.explanation;
+
+    document.getElementById("nextQuizBtn").disabled = false;
+}
+
+// =============================================
+// NEXT QUESTION
+// =============================================
+
 function nextQuizQuestion() {
     if (!quizAnswered) return;
 
@@ -595,111 +708,65 @@ function nextQuizQuestion() {
     }
 }
 
-// Final Quiz Result
+// =============================================
+// FINAL PERFORMANCE REPORT
+// =============================================
+
 function showQuizResult() {
-    document.getElementById("quizProgress").textContent = "Quiz Completed";
+    stopQuizTimer();
+
+    const total = currentQuizQuestions.length;
+
+    if (!total) return;
+
+    const wrong = total - currentQuizScore;
+
+    const percentage = Math.round(
+        (currentQuizScore / total) * 100
+    );
+
+    document.getElementById("quizProgress").textContent =
+        "QUIZ COMPLETED";
+
+    document.getElementById("quizScore").textContent =
+        `SCORE ${currentQuizScore}`;
+
+    document.getElementById("quizTimer").textContent =
+        "FINISHED";
 
     document.getElementById("quizQuestion").textContent =
-        "Your Final Result";
+        "Your Performance Report";
 
     document.getElementById("quizOptions").innerHTML = "";
 
-    const percentage = Math.round(
-        (currentQuizScore / currentQuizQuestions.length) * 100
-    );
-
-    document.getElementById("quizFeedback").textContent =
-        `You scored ${currentQuizScore} out of ${currentQuizQuestions.length} (${percentage}%). ` +
-        (percentage >= 80
-            ? "Excellent work!"
-            : percentage >= 50
-                ? "Good effort! Keep practicing."
-                : "Keep learning and try again!");
+    document.getElementById("quizFeedback").textContent = "";
 
     document.getElementById("nextQuizBtn").style.display = "none";
-    document.getElementById("restartQuizBtn").style.display = "inline-block";
-}
 
-// Generate Another Quiz
-function restartQuiz() {
-    generateQuiz();
-}
-    
+    document.getElementById("restartQuizBtn").style.display =
+        "inline-block";
 
-// =============================================
-// CODING ASSISTANT
-// =============================================
+    const performance = document.getElementById("quizPerformance");
 
-async function codingHelp() {
-    const languageElement = document.getElementById("language");
-    const topicElement = document.getElementById("codingTopic");
+    if (!performance) return;
 
-    if (!languageElement || !topicElement) return;
+    performance.style.display = "block";
 
-    const language = languageElement.value;
-    const topic = topicElement.value.trim();
+    performance.innerHTML = `
+        <div class="quiz-report">
 
-    if (!topic) {
-        await showResult(
-            "codingResult",
-            "Please enter a coding topic.",
-            "CODING ASSISTANT"
-        );
-        return;
-    }
+            <div class="quiz-report-heading">
+                YOUR QUIZ PERFORMANCE
+            </div>
 
-    showLoading("codingResult", "Preparing your coding lesson...");
+            <div class="quiz-percentage">
+                ${percentage}%
+            </div>
 
-    try {
-        const answer = await askAI(
-            `You are KOHIX AI Coding Assistant.
+            <div class="quiz-report-caption">
+                Overall Accuracy
+            </div>
 
-Teach the student this topic: ${topic}
+            <div class="quiz-stats">
 
-Programming language: ${language}
-
-Write the entire answer in English.
-
-Use this structure:
-# Topic Name
-
-## What is it?
-Explain simply.
-
-## How does it work?
-Explain step by step.
-
-## Code Example
-Provide a complete working code example in a Markdown code block with the correct language identifier.
-
-## Code Explanation
-Explain the important lines.
-
-## Output
-Show the expected output if applicable.
-
-## Important Tips
-Give useful coding tips.
-
-Use accurate code, proper formatting and beginner-friendly explanations.`
-        );
-
-        await showResult(
-            "codingResult",
-            answer,
-            "AI CODING ASSISTANT"
-        );
-
-    } catch (error) {
-        await showResult(
-            "codingResult",
-            error.message,
-            "CODING ASSISTANT"
-        );
-    }
-}
-
-// =============================================
-// KOHIX AI - END
-// =============================================
-            
+                <div class="quiz-stat">
